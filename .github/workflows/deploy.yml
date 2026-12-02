@@ -1,0 +1,68 @@
+name: Deploy released Worker
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published W-Mail release tag (vX.Y.Z)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: w-mail-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Download and verify release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          sha=$(git rev-parse "refs/tags/$TAG^{commit}")
+          git merge-base --is-ancestor "$sha" HEAD
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = false
+          mkdir "$RUNNER_TEMP/site"
+          gh release download "$TAG" -D "$RUNNER_TEMP/site"
+          cd "$RUNNER_TEMP/site"
+          sha256sum -c --strict SHA256SUMS
+          test "$(jq -r .git_hash release-manifest.json)" = "$sha"
+          test "$(jq -r .repository release-manifest.json)" = "$GITHUB_REPOSITORY"
+          test "$(jq -r .version release-manifest.json)" = "${TAG#v}"
+          tar xzf "w-mail-worker-${TAG#v}.tar.gz"
+          cmp release-manifest.json w-mail/release-manifest.json
+          cd w-mail
+          npm ci --no-audit --no-fund
+      - name: Activate verified Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.W_MAIL_WORKERS_DEPLOY_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          RUNTIME_CONFIG: ${{ secrets.W_MAIL_RUNTIME_ENV }}
+        run: |
+          set -euo pipefail
+          : "${CLOUDFLARE_API_TOKEN:?Missing Workers deployment token}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing target account}"
+          : "${RUNTIME_CONFIG:?Missing runtime configuration}"
+          umask 077
+          export W_MAIL_RUNTIME_ENV_FILE=$(mktemp "$RUNNER_TEMP/wmail-env.XXXXXX")
+          trap 'rm -f "$W_MAIL_RUNTIME_ENV_FILE"' EXIT
+          printf '%s\n' "$RUNTIME_CONFIG" > "$W_MAIL_RUNTIME_ENV_FILE"
+          unset RUNTIME_CONFIG
+          cd "$RUNNER_TEMP/site/w-mail"
+          npm run deploy

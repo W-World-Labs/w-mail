@@ -1,0 +1,10 @@
+node_modules/
+dist/
+release/
+.wrangler/
+.dev.vars*
+.env*
+!.env.example
+*.log
+acceptance/
+public/vendor/

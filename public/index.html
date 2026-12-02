@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>W-Mail · 邮件</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/themes.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <button id="toggle-folders" class="icon-button" data-icon="menu" aria-label="展开或收起文件夹" title="展开或收起文件夹"></button>
+    <a class="brand" href="/">W-Mail</a>
+    <form id="search-form" class="global-search">
+      <span data-icon="search"></span>
+      <input id="search-query" placeholder="搜索邮件 ( / )" aria-label="搜索当前邮箱的邮件" autocomplete="off">
+      <button type="button" id="clear-search" class="search-clear" data-icon="close" aria-label="清除搜索" hidden></button>
+      <button type="submit" class="sr-only">搜索</button>
+    </form>
+    <button id="header-settings" class="icon-button" data-icon="settings" aria-label="打开设置" title="个人设置"></button>
+    <a class="identity" href="/auth/account">我的 W 账户</a>
+    <a id="view-switch" class="identity" href="/?view=business">项目业务邮箱 · 只读</a>
+    <span id="identity" class="identity"></span>
+    <button id="logout" hidden>退出</button>
+  </header>
+
+  <div id="notice" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <section id="signed-out" class="welcome" hidden>
+    <div class="welcome-mark" data-icon="mail"></div>
+    <h1>欢迎使用 W-Mail</h1>
+    <p>管理你的邮件，让 BOT 在你的授权范围内协作。</p>
+    <div class="welcome-actions">
+      <a class="primary link-button" href="/auth/login">登录 W 账户</a>
+      <a class="link-button" href="/auth/register">创建 W 账户与邮箱</a>
+    </div>
+    <p><a href="/auth/recover">找回账户</a> · <a href="/auth/account">账户与安全设置</a></p>
+    <p class="muted small">选择邮件域名，自定义邮箱地址。邮箱与 BOT 授权由你管理。</p>
+  </section>
+
+  <main id="workspace" class="app-shell" hidden>
+    <nav class="app-rail" aria-label="应用">
+      <button id="rail-mail" class="icon-button active" data-icon="mail" aria-label="邮件" title="邮件"></button>
+      <button id="show-bots" class="icon-button" data-icon="bot" aria-label="Agent 与 MCP" title="Agent 与 MCP"></button>
+      <span class="rail-spacer"></span>
+      <button id="rail-settings" class="icon-button" data-icon="settings" aria-label="设置" title="设置"></button>
+    </nav>
+
+    <aside class="folder-pane" aria-label="邮箱与文件夹">
+      <div class="account-heading">
+        <span class="account-avatar" id="account-avatar">W</span>
+        <div>
+          <strong id="view-title">我的邮箱</strong>
+          <div class="address-line">
+            <span class="muted small" id="mailbox-address"></span>
+            <button type="button" id="copy-address" class="mini-icon-button" data-icon="copy" aria-label="复制邮箱地址" title="复制邮箱地址" hidden></button>
+          </div>
+        </div>
+      </div>
+      <p id="business-banner" class="muted small business-banner" hidden>项目业务邮箱 · 只读。仅显示运营登记的项目邮箱；阅读不会标记已读。个人邮箱不在此范围内。</p>
+      <div id="mailbox-list" class="mailbox-list"></div>
+
+      <div class="folder-group-title">收藏夹</div>
+      <button data-folder="inbox" data-icon="inbox" class="folder-button active"><span>收件箱</span></button>
+      <button data-folder="starred" data-icon="star" class="folder-button"><span>星标邮件</span></button>
+      <button data-folder="unread" data-icon="unread" class="folder-button"><span>未读邮件</span></button>
+
+      <div class="folder-group-title">文件夹</div>
+      <button data-folder="sent" data-icon="send" class="folder-button"><span>已发送</span></button>
+      <button id="tab-drafts" data-icon="draft" class="folder-button"><span>草稿</span></button>
+      <button data-folder="archive" data-icon="archive" class="folder-button"><span>归档</span></button>
+      <button data-folder="trash" data-icon="trash" class="folder-button"><span>回收站</span></button>
+      <button data-folder="all" data-icon="folder" class="folder-button"><span>所有邮件</span></button>
+
+      <div class="folder-spacer"></div>
+      <button id="show-create" data-icon="plus" class="folder-button add-mailbox">创建邮箱</button>
+      <button id="members" data-icon="folder" class="folder-button" disabled>共享设置</button>
+      <div class="sidebar-foot">W-Mail <span id="release"></span></div>
+    </aside>
+
+    <section class="mail-area">
+      <div class="command-bar">
+        <button id="compose" class="primary" data-icon="compose" title="撰写新邮件 (C)" disabled>新邮件</button>
+        <button id="archive-message" class="command" data-icon="archive" title="归档当前邮件 (E)" disabled>归档</button>
+        <button id="trash-message" class="command" data-icon="trash" title="移入回收站 (#)" disabled>移入回收站</button>
+        <span class="command-divider"></span>
+        <button id="refresh" class="command" data-icon="refresh" title="刷新当前视图">刷新</button>
+        <button id="tab-sends" class="command" data-icon="send" aria-pressed="false">投递状态</button>
+        <button id="tab-reviews" class="command" data-icon="shield" aria-pressed="false" hidden>发送审核</button>
+        <span id="sync-status" class="muted small" role="status"></span>
+      </div>
+
+      <div class="workbench">
+        <section class="inbox">
+          <div class="list-heading">
+            <h1 id="mailbox-label">收件箱</h1>
+            <span id="message-count" class="muted small"></span>
+            <button id="tab-inbox" class="text-button" hidden>返回邮件</button>
+          </div>
+          <div id="search-banner" class="search-banner" hidden>
+            <span id="search-banner-text" class="small"></span>
+            <button type="button" id="search-banner-clear" class="text-button">清除搜索</button>
+          </div>
+          <form id="review-target-form" class="review-target-form" hidden>
+            <label>审核目标邮箱 ID（留空使用当前选中邮箱，支持个人或已登记项目邮箱）
+              <div class="input-action">
+                <input id="review-mailbox-id" name="mailboxId" pattern="[a-f0-9]{32}" maxlength="32" placeholder="可选：32 位十六进制邮箱 ID">
+                <button type="submit">查询待审核</button>
+                <button type="button" id="reset-review-target">当前邮箱</button>
+              </div>
+            </label>
+          </form>
+          <form id="send-history-filter" class="send-history-filter" hidden>
+            <label>发送任务
+              <select name="status">
+                <option value="">全部发送状态</option>
+                <option value="queued">已入队</option>
+                <option value="submitting">提交中</option>
+                <option value="submitted">上游已受理</option>
+                <option value="unknown">结果未知</option>
+                <option value="failed">失败</option>
+                <option value="cancelled">已取消</option>
+              </select>
+            </label>
+            <label>递送回执
+              <select name="deliveryStatus">
+                <option value="">全部递送状态</option>
+                <option value="queued">等待回执</option>
+                <option value="delivered">收件服务器已接受</option>
+                <option value="deferred">暂缓递送</option>
+                <option value="bounced">退信</option>
+                <option value="failed">递送失败</option>
+                <option value="rejected">拒绝</option>
+                <option value="complained">投诉</option>
+              </select>
+            </label>
+            <label>记录开始时间<input type="datetime-local" name="createdFrom"></label>
+            <label>记录结束时间（不含）<input type="datetime-local" name="createdTo"></label>
+            <button type="submit">查询历史</button>
+            <button type="button" id="clear-history-filter">清除条件</button>
+            <p class="muted small">显示当前邮箱完整保留的投递历史。加载更多继续查询，查看记录不会重发。</p>
+          </form>
+          <div id="message-list" class="message-list" aria-label="邮件列表">
+            <p class="empty">正在加载邮箱…</p>
+          </div>
+          <button id="load-more" hidden>加载更多</button>
+        </section>
+
+        <section id="detail" class="detail" aria-label="阅读窗">
+          <div class="reading-empty">
+            <span data-icon="mail"></span>
+            <h2>选择邮件进行阅读</h2>
+            <p>你的邮件和会话会显示在这里</p>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="compose-dialog" class="compose-sheet">
+    <form id="compose-form">
+      <div class="dialog-head">
+        <h2 id="compose-title">新邮件</h2>
+        <button type="button" id="compose-settings" class="icon-button" data-icon="settings" aria-label="个人设置"></button>
+        <button type="button" data-close aria-label="关闭写信">×</button>
+      </div>
+      <div class="compose-body">
+        <div class="compose-fields">
+          <div class="compose-from muted small">发件人：<strong id="compose-from-address"></strong></div>
+          <label>收件人<input name="to" placeholder="多个邮箱用逗号分隔" autocomplete="off"></label>
+          <details id="cc-fields">
+            <summary>抄送 / 密送</summary>
+            <label>抄送<input name="cc" placeholder="多个邮箱用逗号分隔" autocomplete="off"></label>
+            <label>密送<input name="bcc" placeholder="多个邮箱用逗号分隔" autocomplete="off"></label>
+          </details>
+          <label>主题<input name="subject" maxlength="998" placeholder="添加主题"></label>
+        </div>
+        <label class="body-label">
+          <span class="sr-only">正文</span>
+          <textarea name="text" placeholder="输入邮件内容…（Ctrl+Enter / ⌘+Enter 发送）"></textarea>
+        </label>
+        <input name="inReplyTo" type="hidden">
+        <div id="compose-file-list" class="attachment-list"></div>
+        <div id="compose-uncertain" class="compose-uncertain" hidden>
+          <p id="compose-uncertain-text" class="small"></p>
+          <div class="compose-uncertain-actions">
+            <button type="button" id="reconcile-send">只读查询此操作状态</button>
+          </div>
+        </div>
+        <p id="compose-hint" class="muted small compose-hint">发送纯文本邮件 · 附件合计不超过 3 MiB · 支持拖拽文件到此处</p>
+      </div>
+      <div class="compose-bottom">
+        <button id="compose-send" class="primary" data-icon="send">发送</button>
+        <button type="button" id="save-draft" data-icon="draft">保存草稿</button>
+        <label class="file-control"><span data-icon="attachment"></span>添加附件<input id="compose-files" type="file" multiple></label>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="create-dialog">
+    <form id="create-form">
+      <div class="dialog-head">
+        <h2>创建邮箱</h2>
+        <button type="button" data-close aria-label="关闭">×</button>
+      </div>
+      <label>邮箱名称<input id="create-mailbox-name" name="name" required pattern="[a-z][a-z0-9-]{0,31}" maxlength="32" placeholder="research" aria-describedby="create-name-rule create-address"></label>
+      <label>邮件域名<select id="create-domain" name="domain" required></select></label>
+      <p class="muted small"><output id="create-address" for="create-mailbox-name"></output></p>
+      <p id="create-name-rule" class="muted small">小写字母开头，可含数字和连字符，最长 32 位。完整邮箱地址不能重复；inbox 为系统保留名称。</p>
+      <button class="primary">创建</button>
+    </form>
+  </dialog>
+
+  <dialog id="bots-dialog" class="settings-dialog">
+    <div class="dialog-head">
+      <div><h2>个人设置</h2></div>
+      <button type="button" data-close aria-label="关闭">×</button>
+    </div>
+    <p><a id="settings-view-switch" href="/?view=business">项目业务邮箱 · 只读</a></p>
+    <p><a href="/auth/account">打开我的 W 账户</a> · <a href="/auth/recover">账户恢复</a></p>
+    <p class="muted small">登录方式、恢复码、设备与全部 BOT 授权在 W 账户中统一管理。</p>
+
+    <section class="appearance-settings" aria-labelledby="appearance-title">
+      <h3 id="appearance-title">外观</h3>
+      <fieldset class="theme-picker">
+        <legend>邮件主题</legend>
+        <label class="theme-choice">
+          <input type="radio" name="theme" value="outlook" checked>
+          <span class="theme-sample outlook-sample" aria-hidden="true"><i></i><b></b><em></em></span>
+          <span><strong>Outlook</strong><small>蓝色顶栏 · 清晰三栏</small></span>
+        </label>
+        <label class="theme-choice">
+          <input type="radio" name="theme" value="gmail">
+          <span class="theme-sample gmail-sample" aria-hidden="true"><i></i><b></b><em></em></span>
+          <span><strong>Gmail</strong><small>浅色画布 · 圆角导航</small></span>
+        </label>
+      </fieldset>
+      <label>列表密度
+        <select id="density">
+          <option value="comfortable">舒适</option>
+          <option value="compact">紧凑</option>
+        </select>
+      </label>
+      <p id="appearance-status" class="muted small" role="status" aria-live="polite">外观偏好随账号保存，在其他设备登录也会生效。</p>
+    </section>
+
+    <hr>
+    <h3>Agent 与 MCP</h3>
+    <p id="grant-intro" class="muted">每个授权独立生效。BOT 创建的邮箱属于你，不能增发授权或修改共享权限。</p>
+
+    <section class="mcp-connection">
+      <h3>MCP 接入</h3>
+      <p class="muted">在支持 Streamable HTTP 的客户端中添加服务器，并使用下方生成的 BOT token。权限由你选择，可随时撤销。</p>
+      <label>MCP 服务器地址
+        <div class="input-action">
+          <input id="mcp-url" readonly>
+          <button type="button" id="copy-mcp-url">复制地址</button>
+        </div>
+      </label>
+      <details>
+        <summary>查看客户端配置示例</summary>
+        <pre id="mcp-config"></pre>
+        <p class="muted small">将环境变量 W_MAIL_BOT_TOKEN 替换为你的授权 token，具体字段按客户端要求填写。不要把 token 放入 URL。</p>
+      </details>
+      <p class="small"><a href="/openapi.json" target="_blank" rel="noopener">HTTP API 文档</a></p>
+      <p id="domain-info" class="muted small"></p>
+      <button type="button" id="logout-settings">退出登录</button>
+    </section>
+
+    <hr>
+    <h3>我的 BOT 授权</h3>
+    <div id="grant-list"></div>
+    <hr>
+
+    <form id="business-grant-form" hidden>
+      <label>BOT 名称<input name="name" required maxlength="80" placeholder="舰队业务邮件助手"></label>
+      <p class="muted">固定授权 business:read。通过同一个 MCP 地址枚举并读取已登记项目业务邮箱。授权随你的业务管理员资格与撤销状态实时复核。</p>
+      <label>授权有效天数<input name="days" type="number" min="1" max="30" value="7" required></label>
+      <button class="primary">生成业务只读授权</button>
+    </form>
+
+    <form id="grant-form">
+      <label>BOT 名称<input name="name" required maxlength="80" placeholder="我的研究助手"></label>
+      <fieldset>
+        <legend>允许的操作</legend>
+        <label class="check"><input type="checkbox" name="scope" value="mailboxes:create" checked>创建自己的任务邮箱</label>
+        <label class="check"><input type="checkbox" name="scope" value="messages:read" checked>读取邮件与投递状态</label>
+        <label class="check"><input type="checkbox" name="scope" value="messages:write">管理已读、星标与文件夹</label>
+        <label class="check"><input type="checkbox" name="scope" value="drafts:write" checked>创建草稿</label>
+        <label class="check"><input type="checkbox" name="scope" value="messages:send">自动发送邮件</label>
+      </fieldset>
+      <fieldset>
+        <legend>邮箱范围</legend>
+        <label class="check"><input type="checkbox" name="allowCreated" checked>此 BOT 后续创建的邮箱</label>
+        <div id="grant-mailboxes"></div>
+      </fieldset>
+      <div class="columns">
+        <label>每天最多发送收件人数<input name="dailyLimit" type="number" min="1" max="100" value="20" required></label>
+        <label>授权有效天数<input name="days" type="number" min="1" max="30" value="7" required></label>
+      </div>
+      <div id="grant-send-policy">
+        <label>收件人范围
+          <select name="recipientMode">
+            <option value="reply">仅回复指定来信（单个收件人）</option>
+            <option value="allowlist">指定地址或域名</option>
+            <option value="any">任意收件人</option>
+          </select>
+        </label>
+        <label id="grant-recipients-wrap" hidden>允许的地址或域名<input name="recipients" placeholder="person@example.com, @example.org"></label>
+        <label id="grant-any-wrap" class="check" hidden><input type="checkbox" name="allowAnyRecipient">我明确允许此 BOT 向任意收件人发信</label>
+      </div>
+      <button class="primary">生成 BOT 授权</button>
+    </form>
+    <p class="small muted">BOT 使用 Bearer token 调用 <a href="/openapi.json" target="_blank" rel="noopener">OpenAPI 接口</a>。自动发送需单独授权，邮件内容不能自行扩大权限。</p>
+  </dialog>
+
+  <dialog id="token-dialog">
+    <div class="dialog-head">
+      <h2>保存 BOT token</h2>
+      <button type="button" data-close aria-label="关闭">×</button>
+    </div>
+    <p>只显示这一次。将它交给你信任的 BOT；不要放入邮件或公开代码。</p>
+    <textarea id="token-value" rows="3" readonly></textarea>
+    <p id="token-info" class="muted small"></p>
+    <button id="copy-token">复制 token</button>
+    <p class="muted small">关闭窗口后，token 将从本页面清除。丢失后请撤销并重新生成。</p>
+  </dialog>
+
+  <dialog id="members-dialog">
+    <div class="dialog-head">
+      <h2>共享邮箱</h2>
+      <button type="button" data-close aria-label="关闭">×</button>
+    </div>
+    <p class="muted small">仅邮箱所有者可修改。对方须已开通 W-Mail，组织共享功能将在后续提供。</p>
+    <div id="member-list"></div>
+    <form id="member-form">
+      <label>W-ID 用户 ID<input name="userId" required></label>
+      <label class="check"><input type="checkbox" name="permission" value="messages:read" checked>读信</label>
+      <label class="check"><input type="checkbox" name="permission" value="messages:write">管理邮件</label>
+      <label class="check"><input type="checkbox" name="permission" value="drafts:write">草稿</label>
+      <label class="check"><input type="checkbox" name="permission" value="messages:send">发送</label>
+      <button class="primary">添加或更新成员</button>
+    </form>
+  </dialog>
+</body>
+</html>

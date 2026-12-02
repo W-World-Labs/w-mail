@@ -1,0 +1,119 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "w-mail",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-30",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true
+  },
+  "triggers": {
+    "crons": [
+      "*/15 * * * *"
+    ]
+  },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "version_metadata": {
+    "binding": "VERSION"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "DIRECTORY",
+        "class_name": "WorkspaceDO"
+      },
+      {
+        "name": "MAILBOX",
+        "class_name": "MailboxDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "WorkspaceDO",
+        "MailboxDO"
+      ]
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "RAW",
+      "bucket_name": "w-mail-raw"
+    }
+  ],
+  "queues": {
+    "consumers": [
+      {
+        "queue": "w-mail-delivery-events",
+        "max_batch_size": 10,
+        "max_retries": 2,
+        "dead_letter_queue": "w-mail-delivery-dlq"
+      }
+    ]
+  },
+  "send_email": [
+    {
+      "name": "EMAIL"
+    }
+  ],
+  "vars": {
+    "APP_ORIGIN": "https://webmail.example.invalid",
+    "MAIL_DOMAIN": "mail.example.invalid",
+    "W_ID_SSO_URL": "https://id.example.invalid",
+    "W_ID_CLIENT_ID": "w-mail",
+    "SENDING_ENABLED": "false",
+    "MAX_MAILBOXES": "5",
+    "DAILY_RECIPIENT_LIMIT": "100",
+    "MAIL_DOMAINS": "mail.example.invalid",
+    "W_RADAR_ENABLED": "false"
+  },
+  "env": {
+    "local": {
+      "name": "w-mail-local",
+      "version_metadata": {
+        "binding": "VERSION"
+      },
+      "vars": {
+        "APP_ORIGIN": "http://localhost:8787",
+        "MAIL_DOMAIN": "mail.example.invalid",
+        "W_ID_SSO_URL": "https://id.example.invalid",
+        "W_ID_CLIENT_ID": "w-mail",
+        "SENDING_ENABLED": "true",
+        "MAX_MAILBOXES": "5",
+        "DAILY_RECIPIENT_LIMIT": "100",
+        "MAIL_DOMAINS": "mail.example.invalid",
+        "W_RADAR_ENABLED": "false"
+      },
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "DIRECTORY",
+            "class_name": "WorkspaceDO"
+          },
+          {
+            "name": "MAILBOX",
+            "class_name": "MailboxDO"
+          }
+        ]
+      },
+      "r2_buckets": [
+        {
+          "binding": "RAW",
+          "bucket_name": "w-mail-local-raw"
+        }
+      ],
+      "send_email": [
+        {
+          "name": "EMAIL"
+        }
+      ]
+    }
+  }
+}

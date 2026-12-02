@@ -1,0 +1,33 @@
+{
+  "repository": "W-World-Labs/w-radar",
+  "git_sha": "176eb6909825dd22da68114dbd133f5eaf9a14fb",
+  "version": "1.5.27",
+  "collector_sha256": "b681685b6556b6568fcf4376c2ab9dadcdd0e05dbbbc826d291ca5dc73d99877",
+  "collector_event_types": [
+    "architecture_snapshot",
+    "bot_detection",
+    "click",
+    "conversion",
+    "csp_violation",
+    "devtools",
+    "error",
+    "feedback",
+    "geo_visit",
+    "long_task",
+    "network",
+    "pageview",
+    "performance",
+    "performance_span",
+    "performance_span_progress",
+    "program_graph_snapshot",
+    "resource_timing",
+    "web_vital"
+  ],
+  "files": {
+    "sdk.js": "ac9f3b62d1530482706f5d28c20c77425bb271edd1489c5b281a98799fa32a87",
+    "bootstrap.js": "9edca3669a47ad316f285194854bf3fbd3d3acb36173e7861ce67df4f00fd817",
+    "LICENSE": "d1526c3ba050a1a223cc7047bb7c6bccbaf5c2032e9ccc9848115fbfa60b5d7f",
+    "README.md": "1b00e5f5914da8276755908ef9ed44ab87856e57861b28df312f165416c57b52",
+    "config.schema.json": "e64402296170085c551ad2a82c33921b924d19b79a106394f84f0837c9c876f9"
+  }
+}

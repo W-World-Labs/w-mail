@@ -1,0 +1,23 @@
+{
+  "@w-id/sdk": {
+    "version": "1.3.86",
+    "url": "https://github.com/W-World-Labs/w-id-node/releases/download/v1.3.86/w-id-sdk-1.3.86.tgz",
+    "sha256": "62fc0aac0fe29be5d00de0909e94f676d9398697839ae70c03b211180c357a9d",
+    "integrity": "sha512-wMNQIZP0PH/otgYOF8D0dV6pDOGZVB9g0fsScPc8J0p9HVMTVOFVCoAliPxZYIarOV79Zqoy25a49Ty86pJ1LQ==",
+    "source": "https://github.com/W-World-Labs/w-id-node",
+    "commit": "d2e3d3e05383a55167af584a838b4649010810ef",
+    "kind": "Complete Node/server SsoConfig SDK; explicit issuer; not Browser or Rust",
+    "vendored_file": "w-id-sdk-1.3.86.tgz"
+  },
+  "@w/xradar": {
+    "version": "0.2.1",
+    "url": "https://github.com/W-World-Labs/w-radar/releases/download/xradar-v0.2.1/w-xradar-0.2.1.tgz",
+    "sha256": "6dad92864cd8b82d989d23534193fc64de363bb5068f29348ce1fa1c946ff9ee",
+    "integrity": "sha512-/u7zTxPn0DJZ8G4bP8CbWWAiuhRk8Zgrlbi7S/0jcKu9iEd+fvBFem/qPI0Rj1Kcjo4IcMKOWXh+QOMqicuRTA==",
+    "source": "https://github.com/W-World-Labs/w-radar",
+    "commit": "57314c8f904927740962ae178ef4b7ab6e239389",
+    "producer_commit": "5822dc277b10aab9bd0b88337fc11345674bc1ab",
+    "kind": "Original telemetry SDK: Span interface/startSpan/recordSpan/captureError; not HTTP Web",
+    "vendored_file": "w-xradar-0.2.1.tgz"
+  }
+}
