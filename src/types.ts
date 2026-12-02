@@ -1,7 +1,7 @@
 import type { WorkspaceDO } from './workspace';
 import type { MailboxDO } from './mailbox';
 
-export const RELEASE = '0.9.1';
+export const RELEASE = '0.9.2';
 export const USER_AGENT = `W-Mail/${RELEASE}`;
 
 export interface Env {

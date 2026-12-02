@@ -1,4 +1,4 @@
-import { readFileSync, lstatSync, writeFileSync, unlinkSync } from 'node:fs';
+import { readFileSync, lstatSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 
@@ -57,12 +57,7 @@ for (const key of Object.keys(runtime)) {
   if (!Object.hasOwn(secrets, key) && !allowedVars.has(key)) throw new Error('Unexpected runtime configuration key: ' + key);
 }
 const sha = release.git_hash;
-const config = JSON.parse(readFileSync('wrangler.jsonc', 'utf8'));
-config.addresses = ['inbox@' + runtime.MAIL_DOMAIN];
-const deployConfig = '.wrangler-release-' + process.pid + '.json';
-writeFileSync(deployConfig, JSON.stringify(config), { mode: 0o600, flag: 'wx' });
-process.on('exit', () => unlinkSync(deployConfig));
-run(['node_modules/.bin/wrangler', 'secret', 'bulk', '--config', deployConfig, '--env='], JSON.stringify(secrets));
-const args = ['node_modules/.bin/wrangler', 'deploy', 'dist/index.js', '--no-bundle', '--config', deployConfig, '--env=', '--tag', 'git-' + sha.slice(0, 12), '--message', 'w-mail CI source ' + sha];
+run(['node_modules/.bin/wrangler', 'secret', 'bulk', '--env='], JSON.stringify(secrets));
+const args = ['node_modules/.bin/wrangler', 'deploy', 'dist/index.js', '--no-bundle', '--env=', '--tag', 'git-' + sha.slice(0, 12), '--message', 'w-mail CI source ' + sha];
 for (const [key, value] of Object.entries(runtime)) if (!Object.hasOwn(secrets, key)) args.push('--var', key + ':' + value);
 run(args);

@@ -32,6 +32,6 @@ GitHub Actions 在 PR 和 main 推送时扫描凭据、检查类型、构建 Wor
 - `W_ID_ACCOUNT_KEY`、`ROUTING_ZONE_ID`、`ROUTING_API_TOKEN` 来自自有账户。邮箱路由的运行时令牌须限定在目标区域。
 - `FLEET_PROJECT_IDS` 是准许集中读取的项目 ID 数组，空集合填写 `[]`。发信开关 `SENDING_ENABLED` 默认关闭，遥测 `W_RADAR_ENABLED` 默认关闭。
 
-在解压目录中运行 `W_MAIL_RUNTIME_ENV_FILE=/path/to/runtime.env npm run deploy`。此命令会校验清单、写入 Worker secrets 并上传已构建的 Worker，目标 Worker 名称为 `w-mail`，主域名的路由锚点为 `inbox@MAIL_DOMAIN`。需要保护好目标账户的身份密钥、已有邮箱资源和 DNS 配置。
+在解压目录中运行 `W_MAIL_RUNTIME_ENV_FILE=/path/to/runtime.env npm run deploy`。此命令会校验清单、写入 Worker secrets 并上传已构建的 Worker，目标 Worker 名称为 `w-mail`，部署沿用已配置的邮件路由；首次搭建时需由区域管理员将主域名的 `inbox@MAIL_DOMAIN` 路由到该 Worker。需要保护好目标账户的身份密钥、已有邮箱资源和 DNS 配置。
 
 GitHub 上也可以在 main 手动运行 **Deploy released Worker** 并填写已发布的版本标签。该工作流校验归属、版本、提交与摘要后部署原包。在 GitHub 的 `production` 环境设置变量 `CLOUDFLARE_ACCOUNT_ID`，以及密钥 `W_MAIL_WORKERS_DEPLOY_TOKEN`（部署专用）和 `W_MAIL_RUNTIME_ENV`（上述运行配置全文）。令牌和邮件账户运行密钥应分别配置。
