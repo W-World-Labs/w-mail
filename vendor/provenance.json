@@ -1,11 +1,11 @@
 {
   "@w-id/sdk": {
     "version": "1.3.86",
-    "url": "https://github.com/W-World-Labs/w-id-node/releases/download/v1.3.86/w-id-sdk-1.3.86.tgz",
-    "sha256": "62fc0aac0fe29be5d00de0909e94f676d9398697839ae70c03b211180c357a9d",
-    "integrity": "sha512-wMNQIZP0PH/otgYOF8D0dV6pDOGZVB9g0fsScPc8J0p9HVMTVOFVCoAliPxZYIarOV79Zqoy25a49Ty86pJ1LQ==",
-    "source": "https://github.com/W-World-Labs/w-id-node",
-    "commit": "d2e3d3e05383a55167af584a838b4649010810ef",
+    "url": "https://git.vibe.wang/api/packages/W-World-Labs/npm/@w-id/sdk/-/sdk-1.3.86.tgz",
+    "sha256": "51d927a9c301d04e81d84bc8b157adb87d67ee0157e4e5819097d32a2b569a9d",
+    "integrity": "sha512-B4JYANAtFZJrMMpJfgb3OzVxVjsfmwnrH4zmClOHoVDqKetv1JbAP4iPG9qHUuRXq8A24OLlj30libVOp8PwXw==",
+    "source": "https://git.vibe.wang/W-World-Labs/w-id",
+    "commit": "9095b30caea8fca96a76f8e0d570147ba42403c7",
     "kind": "Complete Node/server SsoConfig SDK; explicit issuer; not Browser or Rust",
     "vendored_file": "w-id-sdk-1.3.86.tgz"
   },

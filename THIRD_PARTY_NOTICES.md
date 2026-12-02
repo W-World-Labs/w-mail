@@ -5,10 +5,7 @@ original contributors. It does not relicense libraries, SDKs, service platforms,
 mail/attachments or user data. No protected product plugin, model, dataset,
 mailbox content, credential or private runtime is distributed here.
 
-- `@w-id/sdk` is the complete owning **Node/server** SDK from
-  [W-ID Node](https://github.com/W-World-Labs/w-id-node), fixed at 1.3.86 and its
-  reviewed release archive. It is not the Browser or Rust SDK. Preserve
-  `LICENSES/w-id-sdk-MIT.txt` and its original esbuild notice. W-Mail passes an
+- `@w-id/sdk` 1.3.86 is the W-ID Node/server SDK. The vendored archive matches the [official npm distribution](https://git.vibe.wang/api/packages/W-World-Labs/npm/@w-id/sdk/-/sdk-1.3.86.tgz). Preserve `LICENSES/w-id-sdk-MIT.txt` and its esbuild notice. W-Mail passes an
   explicit issuer; the existing public-PKCE empty-secret omission remains because
   this Node SDK's confidential-client exchange includes the secret field.
 - `@w/xradar` remains the owning telemetry SDK, with its named span/error APIs;
