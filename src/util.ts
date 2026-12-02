@@ -195,7 +195,7 @@ export function check(ok: unknown, status: number, code: string): asserts ok {
 
 // Policy keys come only from the directory-owned mailbox, never request content.
 export function sendRatePolicy(env: Env, mb: Mailbox): { key: string; minuteRecipients: number; hourRecipients: number; intervalMs: number } {
-  const key = mb.ownerKind === 'project' ? `project:${mb.ownerId}` : `w-mail:user:${mb.ownerId}`;
+  const policyScope = mb.ownerKind === 'project' ? `project:${mb.ownerId}` : `w-mail:user:${mb.ownerId}`;
   const raw = env.SEND_RATE_POLICIES || '';
   let policies: Record<string, unknown>;
   if (!raw) {
@@ -224,5 +224,5 @@ export function sendRatePolicy(env: Env, mb: Mailbox): { key: string; minuteReci
     503,
     'invalid_send_rate_policy',
   );
-  return { key, ...policy };
+  return { key: policyScope, ...policy };
 }

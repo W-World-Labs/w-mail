@@ -1,0 +1,10 @@
+[extend]
+useDefault = true
+
+# The release inventory records the SHA-256 of src/openapi.ts.
+[[allowlists]]
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''release-manifest\.json$''']
+regexTarget = "match"
+regexes = ['''^openapi\.ts": "[0-9a-f]{64}"$''']

@@ -47,7 +47,7 @@ jobs:
         run: |
           cd release
           sha256sum --check --strict SHA256SUMS
-          "$RUNNER_TEMP/gitleaks" dir --redact --max-archive-depth=4 .
+          "$RUNNER_TEMP/gitleaks" dir --config ../.gitleaks.toml --redact --max-archive-depth=4 .
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: worker-release
